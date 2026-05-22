@@ -1,0 +1,31 @@
+enable
+configure terminal
+hostname DIST-ACADEMIC
+
+! Configure P2P link to Core
+interface gig0/0
+description Uplink to CORE-RTR
+ip address 172.16.10.6 255.255.255.252
+no shutdown
+
+! Enable physical interface
+interface gig0/1
+no shutdown
+
+! Configure Sub-interface for VLAN 20 (Academic Data)
+interface gig0/1.20
+encapsulation dot1Q 20
+ip address 172.16.4.1 255.255.254.0
+
+! Configure Sub-interface for VLAN 50 (IoT/Webcam)
+interface gig0/1.50
+encapsulation dot1Q 50
+ip address 172.16.8.1 255.255.255.0
+
+! Enable OSPF dynamic routing
+router ospf 1
+network 172.16.10.4 0.0.0.3 area 0
+network 172.16.4.0 0.0.1.255 area 0
+network 172.16.8.0 0.0.0.255 area 0
+end
+write

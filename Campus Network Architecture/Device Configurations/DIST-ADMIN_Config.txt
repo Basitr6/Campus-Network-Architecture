@@ -1,0 +1,59 @@
+enable
+configure terminal
+hostname DIST-ADMIN
+
+! Configure P2P link to Core
+interface gig0/0
+description Uplink to CORE-RTR
+ip address 172.16.10.2 255.255.255.252
+no shutdown
+
+! Enable physical interfaces
+interface gig0/1
+no shutdown
+interface gig0/2
+no shutdown
+
+! Configure Sub-interface for VLAN 99 (Secure Server)
+interface gig0/1.99
+description Gateway for MANAGEMENT_SERVER
+encapsulation dot1Q 99
+ip address 172.16.9.1 255.255.255.192
+
+! Configure Sub-interface for VLAN 10 (Admin Data)
+interface gig0/2.10
+description Gateway for ADMIN_DATA
+encapsulation dot1Q 10
+ip address 172.16.6.1 255.255.255.0
+
+! Configure Sub-interface for VLAN 40 (Admin Voice)
+interface gig0/2.40
+description Gateway for ADMIN_VOICE
+encapsulation dot1Q 40
+ip address 172.16.7.1 255.255.255.0
+
+! Configure Extended ACL Firewall
+access-list 100 deny ip 172.16.0.0 0.0.3.255 host 172.16.9.10
+access-list 100 permit ip any any
+interface gig0/1.99
+ip access-group 100 out
+
+! Configure Quality of Service (QoS) for VoIP
+class-map match-all VOICE-TRAFFIC
+match ip dscp ef
+policy-map CAMPUS-QOS
+class VOICE-TRAFFIC
+priority percent 30
+class class-default
+fair-queue
+interface gig0/0
+service-policy output CAMPUS-QOS
+
+! Enable OSPF dynamic routing
+router ospf 1
+network 172.16.10.0 0.0.0.3 area 0
+network 172.16.9.0 0.0.0.63 area 0
+network 172.16.6.0 0.0.0.255 area 0
+network 172.16.7.0 0.0.0.255 area 0
+end
+write

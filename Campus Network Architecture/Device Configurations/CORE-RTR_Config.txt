@@ -1,0 +1,29 @@
+enable
+configure terminal
+hostname CORE-RTR
+
+! Configure P2P link to Admin Router
+interface gig0/0
+description Link to DIST-ADMIN
+ip address 172.16.10.1 255.255.255.252
+no shutdown
+
+! Configure P2P link to Academic Router
+interface gig0/1
+description Link to DIST-ACADEMIC
+ip address 172.16.10.5 255.255.255.252
+no shutdown
+
+! Configure P2P link to Hostel Router
+interface gig0/2
+description Link to DIST-HOSTEL
+ip address 172.16.10.9 255.255.255.252
+no shutdown
+
+! Enable OSPF dynamic routing
+router ospf 1
+network 172.16.10.0 0.0.0.3 area 0
+network 172.16.10.4 0.0.0.3 area 0
+network 172.16.10.8 0.0.0.3 area 0
+end
+write

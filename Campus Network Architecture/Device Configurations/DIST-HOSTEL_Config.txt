@@ -1,0 +1,25 @@
+enable
+configure terminal
+hostname DIST-HOSTEL
+
+! Configure P2P link to Core
+interface gig0/0
+description Uplink to CORE-RTR
+ip address 172.16.10.10 255.255.255.252
+no shutdown
+
+! Enable physical interface
+interface gig0/1
+no shutdown
+
+! Configure Sub-interface for VLAN 30 (Hostel Data)
+interface gig0/1.30
+encapsulation dot1Q 30
+ip address 172.16.0.1 255.255.252.0
+
+! Enable OSPF dynamic routing
+router ospf 1
+network 172.16.10.8 0.0.0.3 area 0
+network 172.16.0.0 0.0.3.255 area 0
+end
+write
